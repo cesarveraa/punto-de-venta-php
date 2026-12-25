@@ -1,0 +1,29 @@
+services:
+  web:
+    build: .
+    ports: ["127.0.0.1:${PUERTO:-8080}:80"]
+    environment: &bd
+      BD_SERVIDOR: bd
+      BD_NOMBRE: tienda
+      BD_USUARIO: tienda
+      BD_CLAVE: ${BD_CLAVE:-solo-para-probar}
+    depends_on:
+      bd: { condition: service_healthy }
+  bd:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tienda
+      POSTGRES_USER: tienda
+      POSTGRES_PASSWORD: ${BD_CLAVE:-solo-para-probar}
+      TZ: America/La_Paz
+      PGTZ: America/La_Paz
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ./bd/esquema.sql:/docker-entrypoint-initdb.d/1.sql:ro
+      - ./bd/ejemplo.sql:/docker-entrypoint-initdb.d/2.sql:ro
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U tienda
+      interval: 2s
+      retries: 30
+volumes:
+  datos:
