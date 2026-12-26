@@ -1,5 +1,6 @@
 <?php
 $titulo = $p['nombre'];
+$suelta = true;
 $paginas = paginar($movimientos, $pagina, 40);
 $editar = $yo['rol'] !== 'cajero';
 // Adónde lleva cada movimiento.
@@ -7,10 +8,8 @@ $enlaces = ['venta' => '/ventas/', 'anulación' => '/ventas/', 'devolución' => 
 $nombres = ['/ventas/' => 'ticket', '/compras/' => 'pedido', '/traslados/' => 'traslado'];
 $puede = fn(string $r) => in_array($yo['rol'], $r === '/ventas/' ? CAJA : ALMACEN, true);
 ?>
-<h1><?= h($p['nombre']) ?></h1>
-<p><?= h($p['categoria']) ?>, de <?= h($p['proveedor']) ?><?= $p['codigo'] ? '. Código ' . h($p['codigo']) : '' ?><?= $p['activo'] ? '' : '. Ya no se vende' ?></p>
-<div class="lado">
-  <section>
+<div class="mostrador">
+  <section class="panel">
     <h2>Movimientos en <?= h($yo['zona']) ?></h2>
     <?php if (!$movimientos): ?><p>Todavía no hubo movimientos.</p><?php else: ?>
     <div class="tabla"><table>
@@ -27,11 +26,12 @@ $puede = fn(string $r) => in_array($yo['rol'], $r === '/ventas/' ? CAJA : ALMACE
     <?php if ($editar): ?><p><a href="/inventario/<?= $p['id'] ?>/csv">Descargar todos para Excel</a></p><?php endif ?>
     <?php endif ?>
   </section>
-  <aside>
-    <div class="estante solo"><div class="etiqueta">
-      <span class="nombre">Hay en <?= h($yo['zona']) ?></span><span class="precio"><?= $p['cantidad'] ?></span><span class="hay"><?= nivel($p) ?></span>
-    </div></div>
-    <dl class="cuentas">
+  <aside class="panel rojo"><div class="papel">
+    <?= dibujo($p) ?>
+    <p><?= h($p['categoria']) ?>, de <?= h($p['proveedor']) ?><?= $p['codigo'] ? '<br>Código ' . h($p['codigo']) : '' ?><?= $p['activo'] ? '' : '<br>Ya no se vende' ?></p>
+    <dl class="cuentas detalle">
+      <div><dt>Hay en <?= h($yo['zona']) ?></dt><dd><?= $p['cantidad'] ?></dd></div>
+      <div><dt>Estado</dt><dd><?= nivel($p) ?></dd></div>
       <?php if ($p['en_camino']): ?><div><dt>En camino</dt><dd><?= $p['en_camino'] ?></dd></div><?php endif ?>
       <?php foreach ($p['otras'] as $o): ?><div><dt>En <?= h($o['zona']) ?></dt><dd><?= $o['cantidad'] ?></dd></div><?php endforeach ?>
     </dl>
@@ -48,5 +48,5 @@ $puede = fn(string $r) => in_array($yo['rol'], $r === '/ventas/' ? CAJA : ALMACE
       <button class="suave">Guardar mínimo</button>
     </form>
     <?php endif ?>
-  </aside>
+  </div></aside>
 </div>

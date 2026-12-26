@@ -1,6 +1,6 @@
 <?php $titulo = "Traslado N.º {$t['id']}"; $llega = $t['destino_id'] === $yo['sucursal_id'] ?>
 <article class="papel angosto">
-  <h1><?= $titulo ?></h1>
+  <h2><?= $titulo ?></h2>
   <p>De <?= h($t['origen']) ?> a <?= h($t['destino']) ?><br>Envió <?= h($t['envio']) ?>, <?= dia($t['enviado']) ?> a las <?= hora($t['enviado']) ?>
   <?php if ($t['cerrado']): ?><br><?= $t['estado'] === 'recibido' ? 'Recibió' : 'Canceló' ?> <?= h($t['cerro']) ?>, <?= dia($t['cerrado']) ?> a las <?= hora($t['cerrado']) ?><?php endif ?></p>
   <table><?php foreach ($t['lineas'] as $l): ?><tr><td><?= h($l['nombre']) ?><td class="n"><?= $l['cantidad'] ?><?php endforeach ?></table>

@@ -1,5 +1,4 @@
 <?php $titulo = 'Sucursales'; $de = fn(string $n) => h(escrito($n, $s[$n] ?? '')) ?>
-<h1>Sucursales</h1>
 <details class="ficha"<?= $s || escrito('zona') !== '' ? ' open' : '' ?>><summary class="boton suave"><?= $s ? 'Cambiar ' . h($s['zona']) : 'Agregar sucursal' ?></summary>
   <form class="linea" method="post" action="/sucursales"><?= sello() ?><input type="hidden" name="id" value="<?= $s['id'] ?? '' ?>">
     <label>Zona <input name="zona" required maxlength="40" value="<?= $de('zona') ?>"></label>

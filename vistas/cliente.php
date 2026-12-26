@@ -1,5 +1,4 @@
 <?php $titulo = $c['nombre']; $vigentes = array_filter($c['ventas'], fn($v) => !$v['anulada']) ?>
-<h1><?= h($c['nombre']) ?></h1>
 <form class="linea" method="post" action="/clientes"><?= sello() ?><input type="hidden" name="ci" value="<?= h($c['ci']) ?>">
   <label>CI o NIT <input value="<?= h($c['ci']) ?>" disabled></label>
   <label>Nombre <input name="nombre" required maxlength="80" value="<?= h(escrito('nombre', $c['nombre'])) ?>"></label>

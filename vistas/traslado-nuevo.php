@@ -1,5 +1,4 @@
-<?php $titulo = 'Enviar productos' ?>
-<h1>Enviar productos desde <?= h($yo['zona']) ?></h1>
+<?php $titulo = 'Enviar productos desde ' . $yo['zona'] ?>
 <?php if (!$sucursales): ?><p>No hay otra sucursal abierta. Administración las agrega en Sucursales.</p><?php return; endif ?>
 <?php if (!$productos): ?><p>Aquí no hay productos para enviar.</p><?php return; endif ?>
 <form method="post" action="/traslados" data-sumar><?= sello() ?>

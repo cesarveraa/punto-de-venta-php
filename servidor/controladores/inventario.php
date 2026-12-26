@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 return [
     'GET /inventario' => [TODOS, function (array $yo) {
+        $productos = existencias($yo['sucursal_id'], filtro('buscar'), filtro('categoria'), filtro('estado'));
         mostrar('inventario', [
-            'productos' => existencias($yo['sucursal_id'], filtro('buscar'), filtro('categoria'), filtro('estado')),
+            'productos' => $productos,
+            'p' => ficha($yo['sucursal_id'], (int) filtro('ver') ?: ($productos[0]['id'] ?? 0)),
             'pocos' => count(existencias($yo['sucursal_id'], estado: 'pocos')),
             'categorias' => categorias(),
         ]);

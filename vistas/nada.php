@@ -1,2 +1,2 @@
-<h1><?= $prohibido ? 'Tu puesto no usa esta sección' : 'Esta página no existe' ?></h1>
-<p><a href="/">Volver al inicio</a></p>
+<?php $titulo = $prohibido ? 'Tu puesto no usa esta sección' : 'Esta página no existe' ?>
+<p><a href="/">Volver al menú</a></p>

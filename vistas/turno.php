@@ -1,6 +1,6 @@
 <?php $titulo = "Caja N.º {$t['id']}" ?>
 <article class="papel angosto">
-  <h1><?= $titulo ?></h1>
+  <h2><?= $titulo ?></h2>
   <p><?= h($t['cajero']) ?>, sucursal <?= h($t['zona']) ?><br>
     <?= dia($t['abierto']) ?>, de <?= hora($t['abierto']) ?> <?= $t['cerrado'] ? 'a ' . hora($t['cerrado']) : 'y sigue abierta' ?></p>
   <table>

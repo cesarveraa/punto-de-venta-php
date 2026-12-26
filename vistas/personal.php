@@ -1,5 +1,4 @@
 <?php $titulo = 'Personal'; $de = fn(string $n) => h(escrito($n, $f[$n] ?? '')) ?>
-<h1>Personal</h1>
 <details class="ficha"<?= $f || escrito('nombre') !== '' ? ' open' : '' ?>><summary class="boton suave"><?= $f ? 'Cambiar ' . h($f['nombre']) : 'Agregar persona' ?></summary>
   <form class="linea" method="post" action="/personal"><?= sello() ?><input type="hidden" name="id" value="<?= $f['id'] ?? '' ?>">
     <label>Nombre <input name="nombre" required maxlength="80" autocomplete="off" value="<?= $de('nombre') ?>"></label>

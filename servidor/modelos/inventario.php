@@ -13,7 +13,7 @@ function existencias(int $sucursal, string $buscar = '', string $categoria = '',
         'coalesce(i.cantidad, 0) <= ? * coalesce(i.minimo, 0)' => ['pocos' => 1, 'agotados' => 0][$estado] ?? null,
     ]);
     return consultar(
-        "SELECT p.id, p.nombre, p.categoria, p.codigo, coalesce(i.cantidad, 0) AS cantidad, coalesce(i.minimo, 0) AS minimo,
+        "SELECT p.id, p.nombre, p.categoria, p.codigo, p.dibujo, p.precio_venta, coalesce(i.cantidad, 0) AS cantidad, coalesce(i.minimo, 0) AS minimo,
                 coalesce(e.cantidad, 0) AS en_camino, coalesce(i.cantidad, 0) * p.precio_compra AS valor
          FROM producto p LEFT JOIN inventario i ON i.producto_id = p.id AND i.sucursal_id = ?
          LEFT JOIN en_camino e ON e.producto_id = p.id AND e.sucursal_id = ?

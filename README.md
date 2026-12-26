@@ -2,7 +2,7 @@
 
 Sistema web para una tienda con varias sucursales: la caja, el almacén, las compras y los reportes. Está hecho con PHP y PostgreSQL, sin frameworks.
 
-![Pantalla de venta con etiquetas de precio y la venta en curso](docs/vender.png)
+![Pantalla de venta con los productos y la venta en curso](docs/vender.png)
 
 ## Qué hace
 
@@ -11,6 +11,10 @@ Sistema web para una tienda con varias sucursales: la caja, el almacén, las com
 | Caja | Abrir y cerrar su caja, vender en efectivo, tarjeta o QR, recibir devoluciones, anotar el efectivo que entra o sale y buscar ventas y clientes |
 | Almacén | Contar el inventario, enviar y recibir productos de otra sucursal, pedir a los proveedores y registrar lo que llega |
 | Administración | Todo lo anterior en cualquier sucursal, anular ventas, manejar productos, precios, proveedores, personal y sucursales, y ver los reportes |
+
+Al entrar se elige la sucursal y se abre el menú, con las opciones de cada puesto.
+
+![Menú de opciones de administración](docs/menu.png)
 
 ### Caja
 
@@ -21,6 +25,8 @@ Cada persona abre su caja con un monto y la cierra contando billetes y monedas. 
 ### Inventario
 
 Cada producto tiene su kardex: ventas, devoluciones, compras, traslados y ajustes, con la persona, la hora y el saldo. Lo que se envía a otra sucursal queda en camino hasta que allá confirman que llegó.
+
+![Inventario con los detalles de un producto](docs/inventario.png)
 
 ![Kardex de un producto](docs/kardex.png)
 
@@ -38,7 +44,7 @@ Ventas y ganancia por día, hora, producto, categoría, persona, cliente y forma
 
 ### En el celular
 
-![Venta, cobro, cierre de caja e inventario en un celular](docs/celular.png)
+![Menú, productos, cobro e inventario en un celular](docs/celular.png)
 
 ## Cómo probarlo
 
@@ -77,7 +83,7 @@ docker compose exec web php /tienda/servidor/primera-cuenta.php
 
 | Carpeta | Qué hay |
 | --- | --- |
-| [`publico`](publico) | Lo único que sirve Apache: la entrada, los estilos y el JavaScript |
+| [`publico`](publico) | Lo único que sirve Apache: la entrada, los estilos, el JavaScript y las imágenes |
 | [`servidor/controladores`](servidor/controladores) | Las direcciones de cada sección y qué puestos pueden usarlas |
 | [`servidor/modelos`](servidor/modelos) | Ventas, caja, inventario, compras, clientes, personal y reportes |
 | [`vistas`](vistas) | Las pantallas |
@@ -88,11 +94,11 @@ docker compose exec web php /tienda/servidor/primera-cuenta.php
 - **El servidor calcula.** Los precios, los totales y el cambio salen de la base de datos, no de lo que manda el navegador.
 - **Cuentas.** Las claves se guardan con bcrypt, cinco intentos fallidos cierran la entrada por diez minutos y la bitácora anota quién cambió precios, cuentas o anuló ventas.
 
-La primera versión fue un proyecto universitario de 2024, con ventas, inventario, pedidos, clientes, personal y sucursales. En 2026 se agregaron los cierres de caja, el kardex, las devoluciones, los traslados, los pedidos en partes, los reportes, la bitácora, la interfaz de góndola, Docker y las pruebas.
+La primera versión fue un proyecto universitario de 2024, con ventas, inventario, pedidos, clientes, personal y sucursales. En 2026 se agregaron los cierres de caja, el kardex, las devoluciones, los traslados, los pedidos en partes, los reportes, la bitácora, los dibujos de los productos, la versión para el celular, Docker y las pruebas. El diseño parte del de 2024.
 
 ## Pruebas
 
-Son 53 pruebas del sistema y un recorrido con Chrome que vende, devuelve, cierra la caja, recibe un pedido y traslada productos. Cambian los datos de ejemplo.
+Son 54 pruebas del sistema y un recorrido con Chrome que vende, devuelve, cierra la caja, cambia de sucursal, recibe un pedido y traslada productos. Cambian los datos de ejemplo.
 
 ```bash
 docker compose up -d --build --wait
@@ -112,7 +118,9 @@ GitHub Actions las corre en cada cambio.
 
 La versión de 2024 la hicimos Cesar Vera, [NandaSampler](https://github.com/NandaSampler), Ignacio Garcia, Jhessika Zarate y Jhulianna Tarqui. La versión de 2026 es de Cesar Vera.
 
-Letra: [Sofia Sans](https://fonts.google.com/specimen/Sofia+Sans), con licencia OFL.
+- Letra: [Sofia Sans](https://fonts.google.com/specimen/Sofia+Sans), con licencia OFL.
+- Dibujos de los productos: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) de Microsoft, con [licencia MIT](publico/dibujos/LICENCIA.txt).
+- Foto de la entrada: [Alabama Extension](https://commons.wikimedia.org/wiki/File:Fruit_section_of_a_grocery_store.jpg), de dominio público (CC0).
 
 ## Contacto
 

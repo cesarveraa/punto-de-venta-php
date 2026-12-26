@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 return [
+    'GET /elegir-sucursal' => [ADMIN, fn() => mostrar('elegir-sucursal', ['sucursales' => sucursales()])],
+
     'GET /productos' => [ADMIN, function () {
         mostrar('productos', [
             'productos' => productos(filtro('buscar'), filtro('categoria'), (int) filtro('proveedor') ?: null, filtro('ver') === 'retirados'),
@@ -69,6 +71,7 @@ return [
         ]);
     }],
 
+    'GET /menu' => [TODOS, fn() => mostrar('menu')],
     'GET /cuenta' => [TODOS, fn() => mostrar('cuenta')],
     'POST /cuenta' => [TODOS, function (array $yo) {
         if (campo('nueva') !== campo('repetida')) throw new Aviso('Las dos claves nuevas no son iguales.');

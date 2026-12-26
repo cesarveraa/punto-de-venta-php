@@ -2,8 +2,8 @@
 $paginas = paginar($filas, $pagina, 50);
 $unDia = $f['desde'] === $f['hasta'];
 $hoy = $unDia && $f['desde'] === date('Y-m-d');
+$titulo = $hoy ? 'Ventas de hoy' : ($unDia ? 'Ventas del ' . dia($f['desde']) : 'Ventas del ' . dia($f['desde']) . ' al ' . dia($f['hasta']));
 ?>
-<h1><?= $hoy ? 'Ventas de hoy' : ($unDia ? 'Ventas del ' . dia($f['desde']) : 'Ventas del ' . dia($f['desde']) . ' al ' . dia($f['hasta'])) ?></h1>
 <form class="linea filtros">
   <label>Desde <input type="date" name="desde" value="<?= h($f['desde']) ?>" max="<?= date('Y-m-d') ?>"></label>
   <label>Hasta <input type="date" name="hasta" value="<?= h($f['hasta']) ?>" max="<?= date('Y-m-d') ?>"></label>

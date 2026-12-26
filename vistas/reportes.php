@@ -26,7 +26,6 @@ $tabla = function (string $cual, string $mide, array $formatos, int $cuantas = 1
     </table></div>
     <p class="nota"><?= count($todas) > $cuantas ? "Se ven los primeros $cuantas de " . count($todas) . '. ' : '' ?><?= $bajar($cual) ?></p>
 <?php } ?>
-<h1>Reportes</h1>
 <form class="linea filtros">
   <label>Desde <input type="date" name="desde" value="<?= $desde ?>" max="<?= $hoy ?>"></label>
   <label>Hasta <input type="date" name="hasta" value="<?= $hasta ?>" max="<?= $hoy ?>"></label>
@@ -35,10 +34,9 @@ $tabla = function (string $cual, string $mide, array $formatos, int $cuantas = 1
   <span class="atajos"><?php foreach ($atajos as $n => $d): ?><a href="<?= enlace(['desde' => $d, 'hasta' => $hoy]) ?>"<?= $desde === $d && $hasta === $hoy ? ' aria-current="true"' : '' ?>><?= $n ?></a><?php endforeach ?></span>
 </form>
 
-<div class="estante cifras">
-  <?php foreach ([['Ventas', $c['importe'], plural($c['ventas'], 'ticket', 'tickets')], ['Ganancia', $c['ganancia'], "$margen % de lo vendido"], ['Promedio por venta', $c['promedio'], 'por ticket'], ['Devoluciones', $c['devuelto'], 'ya descontadas']] as [$n, $v, $pie]):
-    [$bs, $cent] = explode(',', number_format((float) $v, 2, ',', '.')) ?>
-  <div class="etiqueta"><span class="nombre"><?= $n ?></span><span class="precio"><?= $bs ?><sup><?= $cent ?></sup> <small>Bs</small></span><span class="hay"><?= $pie ?></span></div>
+<div class="cifras">
+  <?php foreach ([['Ventas', $c['importe'], plural($c['ventas'], 'ticket', 'tickets')], ['Ganancia', $c['ganancia'], "$margen % de lo vendido"], ['Promedio por venta', $c['promedio'], 'por ticket'], ['Devoluciones', $c['devuelto'], 'ya descontadas']] as [$n, $v, $pie]): ?>
+  <p><?= $n ?> <b><?= bs($v) ?></b> <small><?= $pie ?></small></p>
   <?php endforeach ?>
 </div>
 

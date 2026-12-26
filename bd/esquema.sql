@@ -43,7 +43,8 @@ CREATE TABLE producto (
   precio_compra numeric(10, 2) NOT NULL CHECK (precio_compra >= 0),
   precio_venta  numeric(10, 2) NOT NULL CHECK (precio_venta > 0),
   proveedor_id  int NOT NULL REFERENCES proveedor,
-  activo        boolean NOT NULL DEFAULT true
+  activo        boolean NOT NULL DEFAULT true,
+  dibujo        text NOT NULL DEFAULT 'caja' -- El archivo de publico/dibujos, sin la extensión.
 );
 
 CREATE TABLE inventario (

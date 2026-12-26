@@ -1,5 +1,4 @@
-<?php $titulo = 'Devolver productos' ?>
-<h1>Devolver productos del ticket N.º <?= $v['id'] ?></h1>
+<?php $titulo = "Devolver del ticket N.º {$v['id']}" ?>
 <p><?= dia($v['fecha']) ?>, <?= hora($v['fecha']) ?>. Pagó con <?= mb_strtolower(PAGOS[$v['pago']]) ?><?= $v['cliente'] ? ', ' . h($v['cliente']) : '' ?>.</p>
 <?php if (!$turno): ?>
 <p>El dinero sale de tu caja, así que primero tienes que <a href="/caja">abrirla</a>.</p>

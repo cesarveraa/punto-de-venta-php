@@ -1,5 +1,4 @@
 <?php $paginas = paginar($clientes, $pagina, 40) ?>
-<h1>Clientes</h1>
 <details class="ficha"<?= escrito('ci') !== '' ? ' open' : '' ?>><summary class="boton suave">Agregar cliente</summary>
   <form class="linea" method="post"><?= sello() ?>
     <label>CI o NIT <input name="ci" required maxlength="15" value="<?= h(escrito('ci')) ?>"></label>

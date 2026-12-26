@@ -1,24 +1,31 @@
 <?php
 declare(strict_types=1);
 
+// Los botones del menú y quién usa cada uno. También son los títulos de las páginas.
 const MENU = [
-    '/vender'     => ['Vender', CAJA],
-    '/caja'       => ['Caja', CAJA],
-    '/ventas'     => ['Ventas', CAJA],
-    '/clientes'   => ['Clientes', CAJA],
-    '/inventario' => ['Inventario', TODOS],
-    '/compras'    => ['Compras', ALMACEN],
-    '/productos'  => ['Productos', ADMIN],
-    '/reportes'   => ['Reportes', ADMIN],
-    '/personal'   => ['Administración', ADMIN],
+    '/vender'        => ['Registrar venta', CAJA],
+    '/caja'          => ['Mi caja', CAJA],
+    '/turnos'        => ['Cajas anteriores', CAJA],
+    '/ventas'        => ['Ventas', CAJA],
+    '/clientes'      => ['Clientes', CAJA],
+    '/inventario'    => ['Inventario', TODOS],
+    '/traslados'     => ['Traslados', ALMACEN],
+    '/compras/nuevo' => ['Realizar pedido', ALMACEN],
+    '/compras'       => ['Pedidos', ALMACEN],
+    '/proveedores'   => ['Proveedores', ALMACEN],
+    '/productos'     => ['Productos', ADMIN],
+    '/personal'      => ['Personal', ADMIN],
+    '/sucursales'    => ['Sucursales', ADMIN],
+    '/bitacora'      => ['Bitácora', ADMIN],
+    '/reportes'      => ['Reportes', ADMIN],
 ];
 
-// Secciones del menú que tienen varias páginas.
+// Las secciones que se usan juntas llevan pestañas, para no volver al menú cada vez.
 const PESTANAS = [
-    '/caja'       => ['/caja' => 'Mi caja', '/turnos' => 'Cajas anteriores'],
-    '/inventario' => ['/inventario' => 'Existencias', '/traslados' => 'Traslados'],
-    '/compras'    => ['/compras' => 'Pedidos', '/proveedores' => 'Proveedores'],
-    '/personal'   => ['/personal' => 'Personal', '/sucursales' => 'Sucursales', '/bitacora' => 'Bitácora'],
+    ['/vender', '/caja', '/turnos', '/ventas', '/clientes'],
+    ['/inventario', '/traslados', '/productos'],
+    ['/compras', '/proveedores'],
+    ['/personal', '/sucursales', '/bitacora'],
 ];
 
 function h(mixed $v): string
@@ -54,12 +61,19 @@ function plural(int $n, string $uno, string $varios): string
     return number_format($n, 0, ',', '.') . ' ' . ($n === 1 ? $uno : $varios);
 }
 
-/** La sección del menú a la que pertenece una dirección. */
-function seccion(string $ruta): string
+/** Las pestañas que ve este puesto en una sección. */
+function pestanas(string $seccion, string $rol): array
 {
-    $s = '/' . (explode('/', $ruta)[1] ?? '');
-    foreach (PESTANAS as $madre => $hijas) if (isset($hijas[$s])) return $madre;
-    return $s;
+    foreach (PESTANAS as $grupo) if (in_array($seccion, $grupo, true)) {
+        $r = array_values(array_filter($grupo, fn($s) => in_array($rol, MENU[$s][1], true)));
+        return count($r) > 1 ? $r : [];
+    }
+    return [];
+}
+
+function dibujo(array $p): string
+{
+    return '<img class="dibujo" src="/dibujos/' . h($p['dibujo']) . '.webp" alt="" width="160" height="160" loading="lazy">';
 }
 
 /** La misma página con otros filtros. */
@@ -114,14 +128,15 @@ function mostrar(string $vista, array $datos = []): void
 {
     $yo = yo();
     $ruta = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
-    $seccion = seccion($ruta);
+    $seccion = '/' . (explode('/', $ruta)[1] ?? '');
     $aviso = $_SESSION['aviso'] ?? null;
     unset($_SESSION['aviso']);
     escrito('');
     extract($datos);
-    $titulo = MENU[$seccion][0] ?? 'Entrar';
+    $titulo = (MENU[$ruta] ?? MENU[$seccion] ?? ['Entrar'])[0];
+    $suelta = false; // Una página suelta pone sus propios paneles sobre el fondo.
     ob_start();
-    require __DIR__ . "/../vistas/$vista.php"; // Puede cambiar $titulo.
+    require __DIR__ . "/../vistas/$vista.php"; // Puede cambiar $titulo y $suelta.
     $contenido = ob_get_clean();
     require __DIR__ . '/../vistas/marco.php';
 }

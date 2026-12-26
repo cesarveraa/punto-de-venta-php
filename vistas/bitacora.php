@@ -1,5 +1,4 @@
 <?php $titulo = 'Bitácora'; $paginas = paginar($filas, $pagina, 50) ?>
-<h1>Bitácora</h1>
 <p>Quién cambió precios, cuentas, sucursales y proveedores, y quién anuló ventas.</p>
 <form class="linea filtros">
   <label>Persona <select name="quien"><?= opciones(['' => 'Todas'] + $personal, filtro('quien')) ?></select></label>

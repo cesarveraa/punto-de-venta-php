@@ -14,7 +14,7 @@ async function entrar(usuario, clave, ancho = 1280) {
   await p.goto('/');
   await p.fill('[name=usuario]', usuario);
   await p.fill('[name=clave]', clave);
-  await p.getByRole('button', { name: 'Entrar' }).click();
+  await p.getByRole('button', { name: 'Iniciar sesión' }).click();
   await p.waitForURL(u => u.pathname !== '/');
   return p;
 }
@@ -46,8 +46,15 @@ await paso('se vende con el lector de códigos y con el buscador, y el cambio sa
   await caja.fill('#buscar', await caja.locator('[data-nombre="Leche entera 1 L"]').getAttribute('data-codigo'));
   await caja.press('#buscar', 'Enter');
   await caja.fill('#buscar', 'pan');
-  assert.deepEqual(await caja.locator('.etiqueta:visible .nombre').allInnerTexts(), ['Pan molde integral']);
+  assert.deepEqual(await caja.locator('.producto:visible .nombre').allInnerTexts(), ['Pan molde integral']);
   await caja.press('#buscar', 'Enter');
+  await caja.fill('#buscar', '');
+  await caja.selectOption('#categoria', 'Limpieza');
+  assert.equal(await caja.locator('.producto:visible').count(), 5);
+  await caja.getByLabel('Cuántas unidades de Esponja 3 u.').fill('3');
+  await caja.getByLabel('Agregar Esponja 3 u.').click();
+  assert.equal(await lee(caja, '#total'), '42,00 Bs');
+  await caja.getByLabel('Quitar Esponja 3 u.').click();
   await caja.getByLabel('Agregar uno: Leche entera 1 L').click();
   assert.equal(await lee(caja, '#total'), '29,50 Bs');
   await caja.fill('#recibido', '20');
@@ -76,6 +83,19 @@ await paso('la caja cuadra al contar los billetes y las monedas', async () => {
   assert.equal(await lee(caja, '.resultado'), 'Cuadra');
 });
 
+await paso('administración elige la sucursal y el menú la lleva a todo', async () => {
+  const admin = await entrar('admin', 'admin1234');
+  assert.equal(await lee(admin, 'h1'), 'Elige la sucursal');
+  await admin.getByRole('button', { name: 'Miraflores' }).click();
+  assert.equal(await admin.locator('.opciones a').count(), 15);
+  await admin.getByRole('link', { name: 'Inventario', exact: true }).click();
+  assert.equal(await lee(admin, 'h1'), 'Inventario de Miraflores');
+  await admin.getByLabel('Ver más de Queso criollo 500 g').click();
+  await admin.locator('#detalle dd', { hasText: 'Queso criollo 500 g' }).waitFor();
+  await admin.getByRole('link', { name: 'Movimientos y ajustes' }).click();
+  assert.equal(await lee(admin, 'h1'), 'Queso criollo 500 g');
+});
+
 const almacen = await entrar('almacen', 'almacen1234');
 const saldo = async p => Number(await lee(p, 'tbody tr td:last-child'));
 await paso('un pedido que llega en parte entra al inventario', async () => {
@@ -83,6 +103,7 @@ await paso('un pedido que llega en parte entra al inventario', async () => {
   const [producto, habia] = [await lee(almacen, 'h1'), await saldo(almacen)];
   await almacen.goto('/compras/nuevo?proveedor=1');
   await almacen.getByLabel(`Unidades de ${producto}`).fill('10');
+  assert.match(await lee(almacen, '[data-resumen]'), new RegExp(`${producto} × 10`));
   await almacen.getByRole('button', { name: 'Hacer el pedido' }).click();
   await almacen.getByLabel(`Cuántas unidades de ${producto} llegaron`).fill('4');
   await almacen.getByRole('button', { name: 'Registrar lo que llegó' }).click();
@@ -107,7 +128,7 @@ await paso('un traslado entra en la otra sucursal cuando confirman que llegó', 
 
 const celular = await entrar('admin', 'admin1234', 360);
 await paso('en un celular de 360 px ninguna página se sale de la pantalla', async () => {
-  for (const r of ['vender', 'caja', 'turnos', 'ventas', 'ventas/1', 'clientes', 'inventario', 'inventario/3', 'traslados', 'traslados/nuevo', 'compras',
+  for (const r of ['elegir-sucursal', 'menu', 'inventario?vista=lista', 'productos?editar=3', 'vender', 'caja', 'turnos', 'ventas', 'ventas/1', 'clientes', 'inventario', 'inventario/3', 'traslados', 'traslados/nuevo', 'compras',
     'compras/nuevo?proveedor=1', 'proveedores', 'productos', 'reportes', 'personal', 'sucursales', 'bitacora', 'cuenta']) {
     await celular.goto('/' + r);
     assert.ok(await celular.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `/${r} es más ancha`);

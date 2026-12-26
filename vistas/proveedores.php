@@ -1,5 +1,4 @@
 <?php $titulo = 'Proveedores'; $de = fn(string $n, string $defecto = '') => h(escrito($n, $v[$n] ?? $defecto)) ?>
-<h1>Proveedores</h1>
 <details class="ficha"<?= $v || escrito('nombre') !== '' ? ' open' : '' ?>><summary class="boton suave"><?= $v ? 'Cambiar ' . h($v['nombre']) : 'Agregar proveedor' ?></summary>
   <form class="linea" method="post" action="/proveedores"><?= sello() ?><input type="hidden" name="id" value="<?= $v['id'] ?? '' ?>">
     <label>Nombre <input name="nombre" required maxlength="80" value="<?= $de('nombre') ?>"></label>

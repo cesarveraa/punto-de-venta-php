@@ -1,5 +1,5 @@
-<?php $paginas = paginar($pedidos, $pagina, 30) ?>
-<div class="titulo"><h1>Pedidos a proveedores</h1><a class="boton" href="/compras/nuevo">Nuevo pedido</a></div>
+<?php $titulo = 'Pedidos a proveedores'; $paginas = paginar($pedidos, $pagina, 30) ?>
+<p><a class="boton" href="/compras/nuevo">Realizar pedido</a></p>
 <form class="linea filtros">
   <label>Estado <select name="estado"><?= opciones(['' => 'Todos'] + ESTADOS_PEDIDO, filtro('estado')) ?></select></label>
   <label>Proveedor <select name="proveedor"><?= opciones(['' => 'Todos'] + array_column($proveedores, 'nombre', 'id'), filtro('proveedor')) ?></select></label>

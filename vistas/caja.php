@@ -1,5 +1,4 @@
 <?php if (!$turno): ?>
-<h1>Mi caja</h1>
 <div class="juntos">
   <form class="papel angosto" method="post" action="/caja/abrir"><?= sello() ?>
     <h2>Abrir caja</h2>
@@ -16,10 +15,7 @@
   <?php endif ?>
 </div>
 <?php return; endif ?>
-<div class="titulo">
-  <h1>Mi caja</h1>
-  <p>Abierta el <?= dia($turno['abierto']) ?> a las <?= hora($turno['abierto']) ?> con <?= bs($turno['fondo']) ?></p>
-</div>
+<p>Abierta el <?= dia($turno['abierto']) ?> a las <?= hora($turno['abierto']) ?> con <?= bs($turno['fondo']) ?></p>
 <div class="lado">
   <section>
     <dl class="cuentas">

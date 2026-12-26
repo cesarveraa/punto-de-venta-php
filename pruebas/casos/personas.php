@@ -78,10 +78,12 @@ prueba('productos: guarda, edita, retira y no repite nombres ni códigos', funct
     avisa('ese nombre', fn() => guardarProducto($admin, ['codigo' => ''] + $p));
     avisa('otro producto', fn() => guardarProducto($admin, ['nombre' => "Té dos $s"] + $p));
     avisa('mayor que cero', fn() => guardarProducto($admin, ['precio_venta' => '0'] + $p));
+    avisa('dibujo', fn() => guardarProducto($admin, ['nombre' => 'X', 'codigo' => '', 'dibujo' => '../icono'] + $p));
     avisa('proveedor no existe', fn() => guardarProducto($admin, ['nombre' => 'X', 'codigo' => '', 'proveedor' => '999'] + $p));
     $id = uno('SELECT id FROM producto WHERE nombre = ?', [$p['nombre']])['id'];
-    guardarProducto($admin, ['id' => (string) $id, 'precio_venta' => '5'] + $p);
-    igual('5.00', uno('SELECT precio_venta FROM producto WHERE id = ?', [$id])['precio_venta']);
+    guardarProducto($admin, ['id' => (string) $id, 'precio_venta' => '5', 'dibujo' => 'te'] + $p);
+    igual(['precio_venta' => '5.00', 'dibujo' => 'te'], uno('SELECT precio_venta, dibujo FROM producto WHERE id = ?', [$id]));
+    foreach (array_keys(DIBUJOS) as $d) igual([$d, true], [$d, is_file(__DIR__ . "/../../publico/dibujos/$d.webp")]);
     igual("Té $s: de 4,50\u{A0}Bs a 5,00\u{A0}Bs", bitacora($admin['id'], 'Precios', 1)[0]['detalle']);
     poner($id, 5);
     retirarProducto($admin, $id, false);

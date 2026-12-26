@@ -51,7 +51,7 @@ function activarProveedor(array $yo, int $id, bool $activo): void
 function sugerirPedido(int $sucursal, int $proveedor): array
 {
     return consultar(
-        "SELECT p.id, p.nombre, p.categoria, p.precio_compra, coalesce(i.cantidad, 0) AS cantidad, coalesce(i.minimo, 0) AS minimo,
+        "SELECT p.id, p.nombre, p.categoria, p.dibujo, p.precio_compra, coalesce(i.cantidad, 0) AS cantidad, coalesce(i.minimo, 0) AS minimo,
                 coalesce(e.cantidad, 0) AS en_camino, coalesce(n.vendidas, 0)::int AS vendidas,
                 greatest(coalesce(n.vendidas, 0) + coalesce(i.minimo, 0) - coalesce(i.cantidad, 0) - coalesce(e.cantidad, 0), 0)::int AS sugerido
          FROM producto p

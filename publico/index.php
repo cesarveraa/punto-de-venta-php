@@ -34,7 +34,8 @@ try {
         session_regenerate_id(true);
         ir('/');
     }
-    if ($ruta === '/') ir(array_key_first(array_filter(MENU, fn($m) => in_array($yo['rol'], $m[1], true))));
+    // Administración primero elige con qué sucursal trabaja.
+    if ($ruta === '/') ir($yo['rol'] === 'administrador' && !isset($_SESSION['sucursal']) && count(sucursales()) > 1 ? '/elegir-sucursal' : '/menu');
 
     [$puestos, $accion, $numeros] = atender($metodo, $ruta) ?? [[], null, []];
     if (!$accion || !in_array($yo['rol'], $puestos, true)) {

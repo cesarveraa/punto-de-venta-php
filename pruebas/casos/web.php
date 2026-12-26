@@ -91,14 +91,26 @@ prueba('una sucursal no ve los documentos de otra', function () use ($entrar) {
     $a = $entrar('almacen2', 'almacen1234');
     igual('/compras', $a('/compras/' . uno('SELECT max(id) AS id FROM pedido WHERE sucursal_id = 1')['id'])['a']);
 });
+prueba('el menú muestra a cada puesto solo lo suyo', function () use ($entrar) {
+    foreach (['caja' => ['caja1234', 6], 'almacen' => ['almacen1234', 5], 'admin' => ['admin1234', 15]] as $quien => [$clave, $n]) {
+        $v = $entrar($quien, $clave);
+        igual([$quien, $quien === 'admin' ? '/elegir-sucursal' : '/menu'], [$quien, $v('/')['a']]);
+        preg_match('~<nav class="opciones".*?</nav>~s', $v('/menu')['pagina'], $m);
+        preg_match_all('/href="([^"]+)"/', $m[0], $rutas);
+        igual([$quien, $n], [$quien, count($rutas[1])]);
+        foreach ($rutas[1] as $r) igual([$r, 200], [$r, $v($r)['codigo']]);
+    }
+});
 prueba('administración cambia de sucursal y nadie más', function () use ($entrar, $trae) {
     $j = $entrar('admin', 'admin1234');
-    $sello = $j('/inventario')['sello'];
+    $p = $j('/elegir-sucursal?volver=/inventario');
+    $trae('name="volver" value="/inventario"', $p['pagina']);
+    $sello = $p['sello'];
     igual('/inventario', $j('/sucursales/trabajar', ['sello' => $sello, 'sucursal' => '2', 'volver' => '/inventario'])['a']);
     $trae('Inventario de Miraflores', $j('/inventario')['pagina']);
     igual('/', $j('/sucursales/trabajar', ['sello' => $sello, 'sucursal' => '1', 'volver' => '//otro.example'])['a']);
     $c = $entrar('almacen', 'almacen1234');
-    igual(403, $c('/sucursales/trabajar', ['sello' => $c('/inventario')['sello'], 'sucursal' => '2'])['codigo']);
+    igual(403, $c('/sucursales/trabajar', ['sello' => $c('/menu')['sello'], 'sucursal' => '2'])['codigo']);
 });
 prueba('sin sello no se guarda y el texto se escapa', function () use ($entrar, $trae) {
     $j = $entrar('admin', 'admin1234');

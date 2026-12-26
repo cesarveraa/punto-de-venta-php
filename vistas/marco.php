@@ -11,35 +11,27 @@
 <body class="pagina-<?= h($vista) ?>">
 <?php if ($yo): ?>
 <header class="barra">
-  <nav aria-label="Secciones">
-    <?php foreach (MENU as $r => [$nombre, $puestos]): if (!in_array($yo['rol'], $puestos, true)) continue ?>
-    <a href="<?= $r ?>"<?= $r === $seccion ? ' aria-current="page"' : '' ?>><?= $nombre ?></a>
-    <?php endforeach ?>
-  </nav>
-  <div class="quien">
-    <?php if ($yo['rol'] === 'administrador'): ?>
-    <form method="post" action="/sucursales/trabajar"><?= sello() ?><input type="hidden" name="volver" value="<?= h('/' . (explode('/', $ruta)[1] ?? '')) ?>">
-      <select name="sucursal" aria-label="Sucursal" data-enviar><?= opciones(array_column(sucursales(), 'zona', 'id'), $yo['sucursal_id']) ?></select>
-      <noscript><button class="suave">Cambiar</button></noscript>
-    </form>
-    <a href="/cuenta"><?= h($yo['nombre']) ?></a>
-    <?php else: ?>
-    <a href="/cuenta"><?= h($yo['nombre']) ?><small>Sucursal <?= h($yo['zona']) ?></small></a>
-    <?php endif ?>
-    <form method="post" action="/salir"><?= sello() ?><button class="suave">Salir</button></form>
-  </div>
+  <a class="icono" href="/menu" aria-label="Menú de opciones"><img src="/icono.svg" alt="" width="56" height="56"></a>
+  <h1><?= h($titulo) ?></h1>
+  <p class="quien"><a href="/cuenta" title="Mi cuenta"><?= h($yo['nombre']) ?></a>
+    <small><span>Sucursal </span><?= h($yo['zona']) ?><?php if ($yo['rol'] === 'administrador' && $vista !== 'elegir-sucursal'): ?>, <a href="/elegir-sucursal<?= $vista === 'menu' ? '' : '?volver=' . h($seccion) ?>">cambiar</a><?php endif ?></small></p>
+  <?php if ($vista === 'menu' || $vista === 'elegir-sucursal'): ?>
+  <form method="post" action="/salir"><?= sello() ?><button>Salir</button></form>
+  <?php else: ?>
+  <a class="boton" href="/menu">Menú</a>
+  <?php endif ?>
 </header>
 <?php endif ?>
 <main>
-<?php if ($yo && isset(PESTANAS[$seccion])): ?>
-<nav class="pestanas" aria-label="<?= MENU[$seccion][0] ?>">
-  <?php foreach (PESTANAS[$seccion] as $r => $nombre): if ($yo['rol'] === 'cajero' && $r === '/traslados') continue ?>
-  <a href="<?= $r ?>"<?= str_starts_with("$ruta/", "$r/") ? ' aria-current="page"' : '' ?>><?= $nombre ?></a>
+<?php if ($yo && $pestanas = pestanas($seccion, $yo['rol'])): ?>
+<nav class="pestanas" aria-label="Secciones">
+  <?php foreach ($pestanas as $r): ?>
+  <a href="<?= $r ?>"<?= $r === $seccion ? ' aria-current="page"' : '' ?>><?= MENU[$r][0] ?></a>
   <?php endforeach ?>
 </nav>
 <?php endif ?>
 <?php if ($aviso): ?><p class="aviso<?= $aviso[1] ? ' mal' : '' ?>" role="status"><?= h($aviso[0]) ?></p><?php endif ?>
-<?= $contenido ?>
+<?= $suelta ? $contenido : "<div class=\"hoja\">$contenido</div>" ?>
 </main>
 </body>
 </html>

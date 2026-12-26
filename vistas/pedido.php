@@ -1,6 +1,5 @@
 <?php $titulo = "Pedido N.º {$d['id']}" ?>
 <div class="titulo">
-  <h1><?= $titulo ?></h1>
   <p><span class="estado <?= ['pendiente' => 'espera', 'parcial' => 'espera', 'recibido' => 'bien', 'cancelado' => 'cero'][$d['estado']] ?>"><?= ESTADOS_PEDIDO[$d['estado']] ?></span></p>
 </div>
 <p><?= h($d['proveedor']) ?><?= $d['contacto'] !== '' ? ', ' . h($d['contacto']) : '' ?><?= $d['telefono'] !== '' ? ', ' . h($d['telefono']) : '' ?><br>

@@ -6,7 +6,7 @@ $puedeDevolver = !$v['anulada'] && array_filter($v['lineas'], fn($l) => $l['devu
 <p class="vuelto">Entrega <b><?= bs(decimal(centavos($v['recibido']) - centavos($v['total']))) ?></b> de cambio</p>
 <?php endif ?>
 <article class="papel angosto">
-  <h1><?= $titulo ?></h1>
+  <h2><?= $titulo ?></h2>
   <?php if ($v['anulada']): ?><p class="marca">Anulada</p><?php endif ?>
   <p>Sucursal <?= h($v['zona']) ?><?= $v['direccion'] !== '' ? '<br>' . h($v['direccion']) : '' ?><br><?= dia($v['fecha']) ?>, <?= hora($v['fecha']) ?><br>Atendió <?= h($v['cajero']) ?>
   <?php if ($v['cliente']): ?><br>Cliente <a href="/clientes/ver?ci=<?= rawurlencode($v['cliente_ci']) ?>"><?= h($v['cliente']) ?></a>, <?= h($v['cliente_ci']) ?><?php endif ?></p>

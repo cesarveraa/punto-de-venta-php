@@ -1,5 +1,5 @@
-<?php $titulo = 'Traslados'; $paginas = paginar($traslados, $pagina, 30) ?>
-<div class="titulo"><h1>Traslados entre sucursales</h1><a class="boton" href="/traslados/nuevo">Enviar productos</a></div>
+<?php $titulo = 'Traslados entre sucursales'; $paginas = paginar($traslados, $pagina, 30) ?>
+<p><a class="boton" href="/traslados/nuevo">Enviar productos</a></p>
 <?php if (!$traslados): ?><p>Todavía no hubo traslados en esta sucursal.</p><?php return; endif ?>
 <div class="tabla"><table>
   <thead><tr><th>Traslado<th>De<th>A<th>Salió<th>Envió<th class="n">Unidades<th>Estado</thead>
