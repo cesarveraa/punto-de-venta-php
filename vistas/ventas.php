@@ -1,20 +1,34 @@
-<?php $vigentes = array_filter($ventas, fn($v) => !$v['anulada']) ?>
+<?php
+$paginas = paginar($filas, $pagina, 50);
+$unDia = $f['desde'] === $f['hasta'];
+$hoy = $unDia && $f['desde'] === date('Y-m-d');
+?>
+<h1><?= $hoy ? 'Ventas de hoy' : ($unDia ? 'Ventas del ' . dia($f['desde']) : 'Ventas del ' . dia($f['desde']) . ' al ' . dia($f['hasta'])) ?></h1>
+<form class="linea filtros">
+  <label>Desde <input type="date" name="desde" value="<?= h($f['desde']) ?>" max="<?= date('Y-m-d') ?>"></label>
+  <label>Hasta <input type="date" name="hasta" value="<?= h($f['hasta']) ?>" max="<?= date('Y-m-d') ?>"></label>
+  <label>Atendió <select name="cajero"><?= opciones(['' => 'Todos'] + $cajeros, $f['cajero']) ?></select></label>
+  <label>Pago <select name="pago"><?= opciones(['' => 'Todos'] + PAGOS, $f['pago']) ?></select></label>
+  <label>Estado <select name="estado"><?= opciones(['' => 'Todas', 'vigentes' => 'Vigentes', 'anuladas' => 'Anuladas'], $f['estado']) ?></select></label>
+  <label class="ancho">Ticket, cliente o producto <input type="search" name="buscar" value="<?= h($f['buscar']) ?>"></label>
+  <button class="suave">Buscar</button>
+</form>
+<?php if (!$filas): ?>
+<p>No hay ventas con esos datos. <?= $hoy ? '<a href="/vender">Registrar la primera</a>' : '' ?></p>
+<?php return; endif ?>
 <div class="titulo">
-  <h1>Ventas del <?= dia($dia) ?></h1>
-  <form><label>Día <input type="date" name="dia" value="<?= h($dia) ?>" max="<?= date('Y-m-d') ?>"></label> <button class="suave">Ver</button></form>
+  <p class="cuenta"><b><?= bs($suma['total']) ?></b> en <?= plural($suma['ventas'], 'venta', 'ventas') ?><?= $suma['anuladas'] ? ', y ' . plural($suma['anuladas'], 'anulada', 'anuladas') : '' ?></p>
+  <a class="boton suave" href="<?= enlace(['pagina' => null], '/ventas/csv') ?>">Descargar para Excel</a>
 </div>
-<?php if (!$ventas): ?>
-<p>No hay ventas ese día. <?= $dia === date('Y-m-d') ? '<a href="/vender">Registrar la primera</a>' : '' ?></p>
-<?php else: ?>
-<p class="cuenta"><b><?= bs(array_sum(array_column($vigentes, 'total'))) ?></b> en <?= count($vigentes) ?> <?= count($vigentes) === 1 ? 'venta' : 'ventas' ?></p>
 <div class="tabla"><table>
-  <thead><tr><th>Ticket<th>Hora<th>Atendió<th>Pago<th class="n">Unidades<th class="n">Total</thead>
+  <thead><tr><th>Ticket<th><?= $unDia ? 'Hora' : 'Fecha' ?><th>Atendió<th>Cliente<th>Pago<th class="n">Unidades<th class="n">Total</thead>
   <tbody>
-  <?php foreach ($ventas as $v): ?>
+  <?php foreach ($filas as $v): ?>
   <tr<?= $v['anulada'] ? ' class="anulada"' : '' ?>>
-    <td><a href="/ventas/ticket?n=<?= $v['id'] ?>">N.º <?= $v['id'] ?></a><?= $v['anulada'] ? ' anulada' : '' ?>
-    <td><?= hora($v['fecha']) ?><td><?= h($v['cajero']) ?><td><?= PAGOS[$v['pago']] ?><td class="n"><?= $v['unidades'] ?><td class="n"><?= bs($v['total']) ?>
+    <td><a href="/ventas/<?= $v['id'] ?>">N.º&nbsp;<?= $v['id'] ?></a><?= $v['anulada'] ? ' anulada' : '' ?>
+    <td><?= $unDia ? '' : dia($v['fecha']) . ', ' ?><?= hora($v['fecha']) ?><td><?= h($v['cajero']) ?><td><?= h($v['cliente']) ?><td><?= PAGOS[$v['pago']] ?>
+    <td class="n"><?= $v['unidades'] ?><td class="n"><?= bs($v['total']) ?><?= $v['devuelto'] > 0 ? '<small>devolvió ' . bs($v['devuelto']) . '</small>' : '' ?>
   <?php endforeach ?>
   </tbody>
 </table></div>
-<?php endif ?>
+<?= $paginas ?>

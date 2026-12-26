@@ -1,8 +1,15 @@
 <h1 class="oculto">Vender</h1>
-<div class="caja">
+<?php if (!$turno): ?>
+<form class="papel angosto" method="post" action="/caja/abrir"><?= sello() ?><input type="hidden" name="desde" value="vender">
+  <h2>Abre tu caja para vender</h2>
+  <label>Efectivo con el que empiezas (Bs) <input name="fondo" inputmode="decimal" autocomplete="off" required autofocus value="<?= h(escrito('fondo')) ?>"></label>
+  <button>Abrir caja</button>
+</form>
+<?php return; endif ?>
+<div class="mostrador">
   <section aria-label="Productos">
     <div class="buscar">
-      <input id="buscar" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off" autofocus>
+      <input id="buscar" type="search" placeholder="Buscar o leer un código de barras" aria-label="Buscar producto o leer un código de barras" autocomplete="off" autofocus>
       <small>Enter agrega el primero de la lista</small>
     </div>
     <?php $categoria = null; foreach ($productos as $p):
@@ -12,7 +19,7 @@
         <div class="gondola"><h2><?= h($categoria) ?></h2><div class="estante">
       <?php endif;
       [$bs, $cent] = explode('.', $p['precio_venta']) ?>
-      <button type="button" class="etiqueta" data-id="<?= $p['id'] ?>" data-nombre="<?= h($p['nombre']) ?>" data-precio="<?= $p['precio_venta'] ?>" data-hay="<?= $p['cantidad'] ?>"<?= $p['cantidad'] > 0 ? '' : ' disabled' ?>>
+      <button type="button" class="etiqueta" data-id="<?= $p['id'] ?>" data-codigo="<?= h($p['codigo']) ?>" data-nombre="<?= h($p['nombre']) ?>" data-precio="<?= $p['precio_venta'] ?>" data-hay="<?= $p['cantidad'] ?>"<?= $p['cantidad'] > 0 ? '' : ' disabled' ?>>
         <span class="nombre"><?= h($p['nombre']) ?></span>
         <span class="precio"><?= $bs ?><sup><?= $cent ?></sup> <small>Bs</small></span>
         <span class="hay"><?= $p['cantidad'] > 0 ? 'quedan ' . $p['cantidad'] : 'agotado' ?></span>
@@ -37,8 +44,8 @@
       <p class="cambio"><span>Cambio</span> <output id="cambio">0,00 Bs</output></p>
     </div>
     <details><summary>Poner nombre y CI o NIT</summary>
-      <label>CI o NIT <input name="ci" autocomplete="off"></label>
-      <label>Nombre <input name="cliente" autocomplete="off"></label>
+      <label>CI o NIT <input name="ci" id="ci" autocomplete="off"></label>
+      <label>Nombre <input name="cliente" id="cliente" autocomplete="off"></label>
     </details>
     <button id="cobrar" disabled>Cobrar</button>
   </form>

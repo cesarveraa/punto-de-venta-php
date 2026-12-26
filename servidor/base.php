@@ -51,6 +51,12 @@ function esErrorBd(PDOException $e, string $codigo): bool
     return ($e->errorInfo[0] ?? '') === $codigo;
 }
 
+/** La base de datos no dejó que el stock quedara en negativo. */
+function faltaStock(PDOException $e): bool
+{
+    return esErrorBd($e, '23514') && str_contains($e->getMessage(), 'stock_suficiente');
+}
+
 /** Convierte «12,50» o «12.5» en centavos. */
 function centavos(string $monto): int
 {
@@ -77,6 +83,54 @@ function texto(mixed $v, string $aviso, int $max = 80): string
     $t = is_string($v) ? trim($v) : '';
     if ($t === '' || mb_strlen($t) > $max) throw new Aviso($aviso);
     return $t;
+}
+
+/** Texto que puede quedar vacío. */
+function opcional(mixed $v, string $aviso, int $max = 80): string
+{
+    return is_string($v) && trim($v) !== '' ? texto($v, $aviso, $max) : '';
+}
+
+/**
+ * Cantidades escritas en una tabla de productos. Deja fuera las vacías y los ceros.
+ *
+ * @return array<int, int> cantidad por producto, en orden, para bloquear siempre igual
+ */
+function cantidades(mixed $lista): array
+{
+    $r = [];
+    foreach (is_array($lista) ? $lista : [] as $id => $n) {
+        if (in_array($n, ['', '0', 0, null], true)) continue;
+        $r[entero($id, 1, 'Ese producto no existe.')] = entero($n, 1, 'Revisa las cantidades: van en unidades enteras.');
+    }
+    ksort($r);
+    return $r;
+}
+
+/** Los signos «?, ?, ?» que hacen falta para una lista. */
+function signos(array $lista): string
+{
+    return implode(', ', array_fill(0, count($lista), '?'));
+}
+
+/**
+ * Arma un WHERE solo con los filtros que llegaron.
+ *
+ * @param array<string, mixed> $filtros condición => valor, o lista de valores si lleva varios signos
+ * @return array{string, list<mixed>}
+ */
+function donde(array $filtros): array
+{
+    $puestos = array_filter($filtros, fn($v) => $v !== null && $v !== '');
+    $datos = [];
+    foreach ($puestos as $v) array_push($datos, ...(array) $v);
+    return [$puestos ? 'WHERE ' . implode(' AND ', array_keys($puestos)) : '', $datos];
+}
+
+/** Para buscar una parte del texto, sin que «%» o «_» signifiquen otra cosa. */
+function parecido(string $t): ?string
+{
+    return trim($t) === '' ? null : '%' . addcslashes(trim($t), '\\%_') . '%';
 }
 
 function fecha(mixed $v): ?string

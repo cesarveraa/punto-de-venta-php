@@ -2,3 +2,4 @@
 .github
 docs
 .env
+node_modules

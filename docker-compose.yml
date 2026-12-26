@@ -20,7 +20,8 @@ services:
     volumes:
       - datos:/var/lib/postgresql/data
       - ./bd/esquema.sql:/docker-entrypoint-initdb.d/1.sql:ro
-      - ./bd/ejemplo.sql:/docker-entrypoint-initdb.d/2.sql:ro
+      - ./bd/reglas.sql:/docker-entrypoint-initdb.d/2.sql:ro
+      - ./bd/ejemplo.sql:/docker-entrypoint-initdb.d/3.sql:ro # Quita esta línea para empezar sin datos.
     healthcheck:
       test: pg_isready -h 127.0.0.1 -U tienda
       interval: 2s

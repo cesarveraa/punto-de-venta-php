@@ -1,9 +1,8 @@
 const $ = s => document.querySelector(s);
 const etiquetas = [...document.querySelectorAll('.etiqueta')];
 const lista = new Map();
+let ventaALaVista = false;
 const centavos = t => Math.round(Number(String(t).trim().replace(',', '.')) * 100);
-const bs = c => (c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2 }) + ' Bs';
-const simple = t => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 function poner(id, n) {
   const p = lista.get(id);
@@ -32,11 +31,11 @@ function dibujar() {
       return b;
     };
     const cuanto = Object.assign(document.createElement('span'), { className: 'cuanto' });
-    cuanto.append(boton('−', `Quitar un ${p.nombre}`, p.n - 1), String(p.n), boton('+', `Agregar un ${p.nombre}`, p.n + 1));
+    cuanto.append(boton('−', `Quitar uno: ${p.nombre}`, p.n - 1), String(p.n), boton('+', `Agregar uno: ${p.nombre}`, p.n + 1));
     li.append(
       Object.assign(document.createElement('span'), { textContent: p.nombre }),
       cuanto,
-      Object.assign(document.createElement('b'), { textContent: bs(p.n * p.precio) }),
+      Object.assign(document.createElement('b'), { textContent: enBs(p.n * p.precio) }),
       Object.assign(document.createElement('input'), { type: 'hidden', name: `lista[${id}]`, value: p.n }),
     );
     return li;
@@ -48,29 +47,36 @@ function dibujar() {
 function cobro() {
   const t = total(), efectivo = $('[name=pago]:checked').value === 'efectivo', escrito = $('#recibido').value.trim();
   const falta = efectivo && escrito ? centavos(escrito) - t : 0;
-  $('.ir-venta').hidden = !lista.size;
-  $('.ir-venta b').textContent = bs(t);
+  $('.ir-venta').hidden = !lista.size || ventaALaVista;
+  $('.ir-venta b').textContent = enBs(t);
   $('#vacia').hidden = lista.size > 0;
-  $('#total').textContent = bs(t);
+  $('#total').textContent = enBs(t);
   $('#efectivo').hidden = !efectivo;
   $('.cambio span').textContent = falta < 0 ? 'Falta' : 'Cambio';
-  $('#cambio').textContent = Number.isNaN(falta) ? 'Revisa el monto' : bs(Math.abs(falta));
+  $('#cambio').textContent = Number.isNaN(falta) ? 'Revisa el monto' : enBs(Math.abs(falta));
   $('#cobrar').disabled = !lista.size || !(falta >= 0);
-  $('#cobrar').textContent = lista.size ? `Cobrar ${bs(t)}` : 'Cobrar';
+  $('#cobrar').textContent = lista.size ? `Cobrar ${enBs(t)}` : 'Cobrar';
 }
 
 function filtrar() {
-  const q = simple($('#buscar').value.trim());
-  for (const e of etiquetas) e.hidden = !simple(e.dataset.nombre).includes(q);
+  const q = sinTildes($('#buscar').value.trim());
+  // Con «pan» tiene que salir el pan, no la empanada: manda el principio de cada palabra, y si ninguna empieza así, cualquier parte.
+  const empieza = e => ` ${sinTildes(e.dataset.nombre)}`.includes(` ${q}`);
+  const sirve = etiquetas.some(empieza) ? empieza : e => sinTildes(e.dataset.nombre).includes(q);
+  for (const e of etiquetas) e.hidden = !sirve(e) && !(q && e.dataset.codigo.startsWith(q));
   for (const g of document.querySelectorAll('.gondola')) g.hidden = !g.querySelector('.etiqueta:not([hidden])');
   $('#nada').hidden = etiquetas.some(e => !e.hidden);
 }
 
 for (const e of etiquetas) e.onclick = () => agregar(e);
+// En el celular el botón que lleva a la venta sobra cuando ya estás en ella.
+new IntersectionObserver(([v]) => { ventaALaVista = v.isIntersecting; cobro(); }).observe($('#venta'));
 $('#buscar').oninput = filtrar;
 $('#buscar').onkeydown = ev => {
-  if (ev.key !== 'Enter' || !ev.target.value.trim()) return;
-  const e = etiquetas.find(e => !e.hidden && !e.disabled);
+  const q = ev.target.value.trim();
+  if (ev.key !== 'Enter' || !q) return;
+  // Un lector de códigos escribe los números y termina con Enter.
+  const e = etiquetas.find(e => e.dataset.codigo === q && !e.disabled) ?? etiquetas.find(e => !e.hidden && !e.disabled);
   if (!e) return;
   agregar(e);
   ev.target.value = '';
@@ -78,6 +84,12 @@ $('#buscar').onkeydown = ev => {
 };
 $('#recibido').oninput = cobro;
 for (const r of document.querySelectorAll('[name=pago]')) r.onchange = cobro;
-$('#venta').onsubmit = () => { $('#cobrar').disabled = true; };
+$('#ci').onchange = async ev => {
+  const ci = ev.target.value.trim();
+  if (!ci) return;
+  const r = await fetch('/clientes/buscar?ci=' + encodeURIComponent(ci)).catch(() => null);
+  const c = r?.ok ? await r.json() : null;
+  if (c && !$('#cliente').value.trim()) $('#cliente').value = c.nombre;
+};
 // Al volver atrás con el navegador, la lista empieza vacía.
 addEventListener('pageshow', () => { $('#recibido').value = ''; dibujar(); });
