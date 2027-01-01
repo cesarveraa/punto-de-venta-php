@@ -116,7 +116,7 @@ GitHub Actions las corre en cada cambio.
 
 ## Equipo
 
-La versión de 2024 la hicimos Cesar Vera, [NandaSampler](https://github.com/NandaSampler), Ignacio Garcia, Jhessika Zarate y Jhulianna Tarqui. La versión de 2026 es de Cesar Vera.
+La versión de 2024 la hicimos Cesar Vera, Fernanda Mattos, Ignacio Garcia, Jhessika Zarate y Jhulianna Tarqui. La versión de 2026 es de Cesar Vera.
 
 - Letra: [Sofia Sans](https://fonts.google.com/specimen/Sofia+Sans), con licencia OFL.
 - Dibujos de los productos: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) de Microsoft, con [licencia MIT](publico/dibujos/LICENCIA.txt).
